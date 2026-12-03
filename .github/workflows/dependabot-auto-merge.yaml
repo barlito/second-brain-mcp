@@ -1,0 +1,18 @@
+name: dependabot-auto-merge
+
+on: pull_request
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+      checks: read
+      statuses: read
+    uses: barlito/ci/.github/workflows/dependabot-auto-merge.yaml@v1
+    with:
+      required-workflows: ci.yml
+      dispatch-after-merge: ci.yml
