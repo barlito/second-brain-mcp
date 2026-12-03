@@ -12,13 +12,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  require-ci:
+    permissions:
+      actions: read
+    uses: barlito/ci/.github/workflows/require-ci.yaml@v1
+    with:
+      workflows: ci.yml
+
   test:
+    needs: require-ci
     uses: ./.github/workflows/ci.yml
     with:
       docker: false
 
   release:
-    needs: test
+    needs: [require-ci, test]
     permissions:
       contents: read
       packages: write
