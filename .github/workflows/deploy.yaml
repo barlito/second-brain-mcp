@@ -8,13 +8,26 @@ on:
         required: true
         type: boolean
         default: false
+      skip-ci-check:
+        description: Emergency only, deploy without checking the CI of the tag
+        type: boolean
+        default: false
 
 permissions:
   contents: read
   deployments: write
 
 jobs:
+  require-ci:
+    permissions:
+      actions: read
+    uses: barlito/ci/.github/workflows/require-ci.yaml@v1
+    with:
+      workflows: ci.yml
+      skip: ${{ inputs.skip-ci-check }}
+
   deploy:
+    needs: require-ci
     uses: barlito/ci/.github/workflows/swarm-deploy.yaml@v1
     with:
       full: ${{ inputs.re-deploy }}
