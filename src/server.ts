@@ -13,6 +13,8 @@ import { startWebAdmin } from "./admin/web";
 import { startSearchIndex } from "./vault/searchIndex";
 import { dbOk, getBootInfo, setBootInfo, vaultOk } from "./health";
 import { listen } from "./listen";
+import { accessLog, errorFields, log } from "./log";
+import { APP_VERSION } from "./version";
 import { parseAutoArchiveInterval, startAutoArchive } from "./autoArchive";
 import { parseSpaceLimits } from "./limits";
 import { createMcpServer } from "./mcp";
@@ -319,6 +321,7 @@ export function createApp(opts: AppOptions): Express {
 
   const app = express();
   app.disable("x-powered-by");
+  app.use(accessLog);
   // Trust X-Forwarded-For only from the configured proxies (TRUSTED_PROXY);
   // otherwise req.ip is the socket address.
   const proxy = opts.trustedProxy;
@@ -470,7 +473,7 @@ export function createApp(opts: AppOptions): Express {
       code = -32600;
       message = e.message;
     }
-    if (status === 500) console.error("Unhandled request error:", err);
+    if (status === 500) log("error", "unhandled request error", errorFields(err));
 
     const ctx = res.locals.tokenContext as TokenContext | undefined;
     if (ctx) {
@@ -658,7 +661,7 @@ export async function start(): Promise<{ server: Server; shutdown: (signal?: str
     console.error(`cannot listen on port ${port}: ${err instanceof Error ? err.message : String(err)}`);
     process.exit(1);
   }
-  console.log(`second-brain-mcp listening on port ${port}`);
+  log("info", "second-brain-mcp listening", { version: APP_VERSION, port });
   const adminServer = await startAdmin(vaultRoot, lifecycle);
   const webAdminServer = await startWebAdmin(vaultRoot, lifecycle, trustedProxy);
 
@@ -693,7 +696,7 @@ export async function start(): Promise<{ server: Server; shutdown: (signal?: str
 // Guard so this module can be imported for testing without binding a port.
 if (require.main === module) {
   start().catch((err) => {
-    console.error("fatal:", err);
+    log("error", "fatal", errorFields(err));
     process.exit(1);
   });
 }
