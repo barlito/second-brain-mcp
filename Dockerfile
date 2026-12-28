@@ -1,5 +1,5 @@
 # Base image pinned by digest, bumped by Dependabot (it only parses literal FROM lines, not ARG defaults).
-FROM node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS base
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS base
 
 # ────────────────────────────────────────────────────────────────
 # prod-deps stage: production node_modules only. Depends solely on the
